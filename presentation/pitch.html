@@ -293,7 +293,7 @@
                 <ul class="custom-list" style="margin-top: 15px;">
                     <li><strong>Управление состоянием (SagaState):</strong> Жизненный цикл заказа (от <code>STARTED</code> до <code>COMPLETED</code> или <code>FAILED</code>) сохраняется в PostgreSQL. Для защиты от конкурентных изменений статуса используется оптимистичная блокировка (<code>@Version</code>), что гарантирует целостность даже при параллельной обработке.</li>
 
-                    <li><strong>Хореография через команды:</strong> Сага слушает события из топиков (<code>order.event.topic</code>, <code>product.event.topic</code>) и генерирует команды в другие сервисы (например, <code>ReserveProductCommand</code> в <code>saga.products.commands</code>). Это изолирует бизнес-логику: участники саги не знают друг о друге.</li>
+                    <li><strong>Оркестрация через команды:</strong> Центральный оркестратор (<code>saga-service</code>) слушает события из топиков (<code>order.event.topic</code>, <code>product.event.topic</code>) и явно генерирует команды другим сервисам (например, <code>ReserveProductCommand</code> в <code>saga.products.commands</code>). Участники саги не знают друг о друге — они общаются только через оркестратора. Это изолирует бизнес-логику и упрощает отладку.</li>
 
                     <li><strong>Механизм компенсаций (Rollback):</strong> Если на этапе оплаты происходит сбой, Сага ловит <code>PaymentFailedEvent</code> и инициирует обратные транзакции. Она отправляет <code>CompensateOrderCommand</code>, чтобы отменить заказ, и <code>CompensateProductReservationCommand</code>, чтобы вернуть товары на склад.</li>
 
