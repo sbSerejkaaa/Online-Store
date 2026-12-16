@@ -322,26 +322,6 @@ function startPhrases() {
 }
 
 // ============================================================
-// === СЧЁТЧИК ОНЛАЙН ===
-// ============================================================
-function startOnlineCounter() {
-    const el = document.getElementById('online-count');
-    if (!el) return;
-
-    let count = Math.floor(Math.random() * 60) + 20;
-
-    function update() {
-        const delta = Math.floor(Math.random() * 5) - 2;
-        count = Math.max(15, Math.min(120, count + delta));
-        el.textContent = count;
-        setTimeout(update, 3000);
-    }
-
-    el.textContent = count;
-    setTimeout(update, 3000);
-}
-
-// ============================================================
 // === ★ ПАСХАЛКА: КЛИК + 8 СТРЕЛОК ★ ===
 // ============================================================
 const SECRET = [
@@ -442,4 +422,3 @@ setTimeout(spawnComet, 3000);
 startClock();
 startPhrases();        // работает на главной/каталоге (если есть #phrase-list)
 startWelcomeLoop();    // работает на login/register (если есть #welcome-widget)
-startOnlineCounter();  // работает где есть счётчик онлайн

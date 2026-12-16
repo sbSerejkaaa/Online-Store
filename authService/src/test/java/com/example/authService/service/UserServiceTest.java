@@ -64,10 +64,8 @@ class UserServiceTest {
         when(jwtService.generateAccessToken(anyString(), anyString(), anyString())).thenReturn("access-token");
         when(jwtService.generateRefreshToken(anyString(), anyString(), anyString())).thenReturn("refresh-token");
 
-        // WHEN
         String[] tokens = userService.loginUser("test@example.com", "password");
 
-        // THEN
         assertEquals("access-token", tokens[0]);
         assertEquals("refresh-token", tokens[1]);
         verify(refreshTokenService, times(1)).save(anyString(), eq("refresh-token"));
@@ -77,16 +75,13 @@ class UserServiceTest {
     // ТЕСТ 2: Неверный пароль (1-я попытка)
     @Test
     void loginUser_WrongPassword_IncrementsFailedAttempts() {
-        // GIVEN
         when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(testUser));
         when(passwordEncoder.matches("wrong", "encoded_password")).thenReturn(false);
 
-        // WHEN
         RuntimeException exception = assertThrows(RuntimeException.class, () -> {
             userService.loginUser("test@example.com", "wrong");
         });
 
-        // THEN
         assertTrue(exception.getMessage().contains("Неверный email или пароль"));
         assertEquals(1, testUser.getFailedAttempts());
         verify(userRepository, times(1)).save(testUser);
@@ -100,12 +95,10 @@ class UserServiceTest {
         when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(testUser));
         when(passwordEncoder.matches("wrong", "encoded_password")).thenReturn(false);
 
-        // WHEN
         RuntimeException exception = assertThrows(RuntimeException.class, () -> {
             userService.loginUser("test@example.com", "wrong");
         });
 
-        // THEN
         assertTrue(exception.getMessage().contains("Аккаунт заблокирован"));
         assertEquals(0, testUser.getFailedAttempts()); // сбросился
         assertNotNull(testUser.getLockoutUntil()); // установлен бан
@@ -115,16 +108,13 @@ class UserServiceTest {
     // ТЕСТ 4: Аккаунт уже заблокирован (до попытки входа)
     @Test
     void loginUser_BlockedAccount_ThrowsException() {
-        // GIVEN
         testUser.setLockoutUntil(Instant.now().plusSeconds(900)); // бан на 15 минут
         when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(testUser));
 
-        // WHEN
         RuntimeException exception = assertThrows(RuntimeException.class, () -> {
             userService.loginUser("test@example.com", "password");
         });
 
-        // THEN
         assertTrue(exception.getMessage().contains("Аккаунт заблокирован"));
         verify(passwordEncoder, never()).matches(anyString(), anyString()); // даже не проверял пароль
     }
@@ -146,19 +136,15 @@ class UserServiceTest {
             return saved;
         });
 
-        // ★ ДОБАВЛЕНО: Мок для Kafka (чтобы не было NullPointerException)
         when(kafkaTemplate.send(any(org.springframework.messaging.Message.class)))
                 .thenReturn(java.util.concurrent.CompletableFuture.completedFuture(null));
 
-        // WHEN
         UserResponse response = userService.registeredUser(request);
 
-        // THEN
         assertEquals("NewUser", response.getUserName());
         assertEquals("new@example.com", response.getEmail());
         assertNotNull(response.getId());
 
-        // Проверяем, что событие ушло в Kafka (через мок)
         verify(kafkaTemplate, times(1)).send(any(org.springframework.messaging.Message.class));
         verify(userRepository, times(1)).save(any(EntityUsers.class));
     }
@@ -166,18 +152,15 @@ class UserServiceTest {
     // ТЕСТ 6: Ошибка регистрации (email уже занят)
     @Test
     void registeredUser_DuplicateEmail_ThrowsException() {
-        // GIVEN
         UserRegistrationRequest request = new UserRegistrationRequest(
                 "NewUser", "existing@example.com", "Password123!"
         );
         when(userRepository.existsByEmail("existing@example.com")).thenReturn(true);
 
-        // WHEN
         RuntimeException exception = assertThrows(RuntimeException.class, () -> {
             userService.registeredUser(request);
         });
 
-        // THEN
         assertTrue(exception.getMessage().contains("уже существует"));
         verify(userRepository, never()).save(any(EntityUsers.class));
     }

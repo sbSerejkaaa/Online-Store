@@ -44,7 +44,7 @@ public class ProductEventConsumer {
 
             if (state.getStatus() == SagaState.SagaStatus.PRODUCTS_RESERVED) {
                 log.info("Все товары зарезервированы. Шлём CreatePaymentCommand для orderId={}",
-                        event.getOrderId());
+                event.getOrderId());
 
                 CreatePaymentCommand command = CreatePaymentCommand.builder()
                         .orderId(state.getOrderId())

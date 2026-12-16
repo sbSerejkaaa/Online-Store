@@ -43,7 +43,6 @@ class SagaIntegrationTest {
         registry.add("spring.datasource.password", postgres::getPassword);
         registry.add("spring.kafka.bootstrap-servers", kafka::getBootstrapServers);
 
-        // Отключаем Eureka
         registry.add("eureka.client.enabled", () -> "false");
         registry.add("spring.cloud.discovery.enabled", () -> "false");
     }
@@ -76,19 +75,15 @@ class SagaIntegrationTest {
                 .items(List.of(item))
                 .build();
 
-        // 2. Отправляем событие в Kafka
         kafkaTemplate.send("order.event.topic", orderId.toString(), event).get();
 
-        // 3. Ждем, пока сага обработает (максимум 5 секунд)
         Thread.sleep(3000);
 
-        // 4. Проверяем, что сага создалась в БД
         SagaState state = stateRepository.findById(orderId).orElse(null);
         assertNotNull(state, "Сага должна быть создана в БД!");
         assertEquals(SagaState.SagaStatus.RESERVING_PRODUCTS, state.getStatus());
         assertEquals(1, state.getTotalItems());
 
-        // 5. Проверяем, что в outbox появилась команда на резервацию
         var outboxEvents = outboxRepository.findAll();
         boolean hasReserveCommand = outboxEvents.stream()
                 .anyMatch(e -> e.getCommandType().equals("RESERVE_PRODUCT") && e.getAggregateId().equals(orderId));

@@ -21,16 +21,14 @@ class JwtServiceTest {
 
     @Test
     void generateAndParseAccessToken_Success() {
-        // GIVEN
+
         String userId = "123e4567-e89b-12d3-a456-426614174000";
         String email = "test@example.com";
         String role = "USER";
 
-        // WHEN
         String token = jwtService.generateAccessToken(userId, email, role);
         Claims claims = jwtService.parseToken(token);
 
-        // THEN
         assertEquals(userId, claims.getSubject());
         assertEquals(email, claims.get("email", String.class));
         assertEquals(role, claims.get("role", String.class));
@@ -40,16 +38,13 @@ class JwtServiceTest {
 
     @Test
     void generateAndParseRefreshToken_Success() {
-        // GIVEN
         String userId = "123e4567-e89b-12d3-a456-426614174000";
         String email = "test@example.com";
         String role = "ADMIN";
 
-        // WHEN
         String token = jwtService.generateRefreshToken(userId, email, role);
         Claims claims = jwtService.parseToken(token);
 
-        // THEN
         assertEquals(userId, claims.getSubject());
         assertEquals(email, claims.get("email", String.class));
         assertEquals(role, claims.get("role", String.class));
@@ -58,10 +53,8 @@ class JwtServiceTest {
 
     @Test
     void parseInvalidToken_ThrowsException() {
-        // GIVEN
         String invalidToken = "invalid.jwt.token";
 
-        // WHEN & THEN
         assertThrows(Exception.class, () -> {
             jwtService.parseToken(invalidToken);
         });

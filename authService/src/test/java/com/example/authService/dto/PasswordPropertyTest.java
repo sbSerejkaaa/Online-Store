@@ -37,7 +37,6 @@ class PasswordPropertyTest {
 
         Set<ConstraintViolation<UserRegistrationRequest>> violations = validator.validate(request);
 
-        // ★ Ищем ошибку ТОЛЬКО по паттерну (по тексту сообщения), а не любую ошибку поля password
         boolean hasPatternError = violations.stream()
                 .anyMatch(v -> v.getPropertyPath().toString().equals("password")
                         && v.getMessage().contains("заглавную букву"));
